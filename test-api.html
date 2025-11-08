@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .success { color: #4ade80; }
+        .error { color: #f87171; }
+        pre { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 API Connection Test</h1>
+        
+        <div class="card">
+            <h2>Backend Status</h2>
+            <div id="backend-status">Testing...</div>
+        </div>
+        
+        <div class="card">
+            <h2>API Response</h2>
+            <div id="api-response">Waiting...</div>
+        </div>
+    </div>
+
+    <script>
+        async function testBackend() {
+            const backendStatus = document.getElementById('backend-status');
+            const apiResponse = document.getElementById('api-response');
+            
+            try {
+                backendStatus.innerHTML = '<span class="success">🔄 Testing backend connection...</span>';
+                
+                const response = await fetch('http://localhost:8000/restaurants');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                backendStatus.innerHTML = '<span class="success">✅ Backend is running and accessible!</span>';
+                
+                apiResponse.innerHTML = `
+                    <h3>✅ API Response:</h3>
+                    <p><strong>Success:</strong> ${data.success}</p>
+                    <p><strong>Message:</strong> ${data.message}</p>
+                    <p><strong>Restaurants Found:</strong> ${data.data.restaurants.length}</p>
+                    <h4>Restaurants:</h4>
+                    <pre>${JSON.stringify(data.data.restaurants, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                backendStatus.innerHTML = `<span class="error">❌ Backend Error: ${error.message}</span>`;
+                apiResponse.innerHTML = `
+                    <h3>❌ Error Details:</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <h4>Possible Solutions:</h4>
+                    <ul>
+                        <li>Make sure the backend server is running: <code>php -S localhost:8000 -t backend</code></li>
+                        <li>Check if port 8000 is not blocked by firewall</li>
+                        <li>Try accessing <a href="http://localhost:8000/restaurants" target="_blank">http://localhost:8000/restaurants</a> directly</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // Run the test
+        testBackend();
+    </script>
+</body>
+</html>

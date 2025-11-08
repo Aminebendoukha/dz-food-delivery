@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurants Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .error { color: red; }
+        .success { color: green; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Restaurants API Debug</h1>
+    <div id="status">Testing...</div>
+    <div id="data"></div>
+
+    <script>
+        async function testRestaurantsAPI() {
+            const statusDiv = document.getElementById('status');
+            const dataDiv = document.getElementById('data');
+            
+            try {
+                statusDiv.innerHTML = '<span class="success">🔄 Fetching restaurants...</span>';
+                
+                const response = await fetch('http://localhost:8000/restaurants');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                statusDiv.innerHTML = '<span class="success">✅ API Connection Successful!</span>';
+                
+                dataDiv.innerHTML = `
+                    <h2>Restaurants Data:</h2>
+                    <p><strong>Success:</strong> ${data.success}</p>
+                    <p><strong>Message:</strong> ${data.message}</p>
+                    <p><strong>Restaurants Count:</strong> ${data.data.restaurants.length}</p>
+                    <h3>Restaurants:</h3>
+                    <pre>${JSON.stringify(data.data.restaurants, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                statusDiv.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+                dataDiv.innerHTML = `
+                    <h2>Error Details:</h2>
+                    <p><strong>Error Type:</strong> ${error.name}</p>
+                    <p><strong>Error Message:</strong> ${error.message}</p>
+                    <p><strong>Stack Trace:</strong></p>
+                    <pre>${error.stack}</pre>
+                    <h3>Troubleshooting:</h3>
+                    <ul>
+                        <li>Make sure the backend server is running on localhost:8000</li>
+                        <li>Check if there are any firewall or antivirus blocking the connection</li>
+                        <li>Try opening this page through a web server instead of file://</li>
+                    </ul>
+                `;
+            }
+        }
+
+        // Test the API
+        testRestaurantsAPI();
+    </script>
+</body>
+</html>
